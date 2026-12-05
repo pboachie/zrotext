@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 import xml.etree.ElementTree as ET
@@ -44,12 +45,13 @@ def check_zip(path, license_path, expected, license_bytes):
 
 
 def java(stage, source, feed, env):
-    mvn = tool("mvn")
+    # Force a fresh resolution of previously failed transfers on each retry.
+    mvn = (sys.executable, ROOT / "scripts/retry_maven_central.py", tool("mvn"), "-U")
     resources = source / "resources/META-INF"
     resources.mkdir(parents=True)
     for name in ("LICENSE", "README.md"):
         shutil.copyfile(source / name, resources / name)
-    run(mvn, "--batch-mode", "-Dmaven.repo.local=" + str(stage / "build-cache"), "package", cwd=source, env=env)
+    run(*mvn, "--batch-mode", "-Dmaven.repo.local=" + str(stage / "build-cache"), "package", cwd=source, env=env)
     archive = source / "target" / ("zrotext-webhooks-" + VERSION + ".jar")
     expected = {"META-INF/MANIFEST.MF", "META-INF/LICENSE", "META-INF/README.md",
                 "org/zrotext/Webhook.class", "org/zrotext/Webhook$VerificationException.class"}
@@ -79,7 +81,7 @@ def java(stage, source, feed, env):
         ET.SubElement(dependency, tag(key)).text = value
     tree.write(consumer / "pom.xml", encoding="utf-8", xml_declaration=True)
     shutil.rmtree(source)
-    run(mvn, "--batch-mode", "-Dmaven.repo.local=" + str(stage / "consumer-cache"), "compile",
+    run(*mvn, "--batch-mode", "-Dmaven.repo.local=" + str(stage / "consumer-cache"), "compile",
         "org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies", cwd=consumer, env=env)
     installed = consumer / "target/dependency" / archive.name
     if installed.read_bytes() != (destination / archive.name).read_bytes():

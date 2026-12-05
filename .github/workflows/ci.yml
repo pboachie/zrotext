@@ -543,7 +543,7 @@ jobs:
         working-directory: android
         # assembleDebugAndroidTest compiles src/androidTest against the debug APK. It does not
         # run those tests (no device in CI) but it does catch a broken instrumented test file.
-        run: ./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
+        run: python3 ../scripts/retry_maven_central.py ./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
       - name: Record emulator candidate identity
         if: env.RUN_ANDROID == 'true'
         run: |
