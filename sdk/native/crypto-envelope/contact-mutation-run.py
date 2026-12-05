@@ -9,7 +9,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import urllib.request
 
 HERE = Path(__file__).resolve().parent
 FIXTURE = '0381f71dc8a67d25562d5a6e23ac4ed50faeed4e'
@@ -78,10 +77,9 @@ def main():
         asset = folder / 'origin'; shutil.copytree(source, asset)
         if args.language == 'java':
             jars = []
-            for path, digest in (*runpy.run_path(str(HERE / 'original-http-run.py'))['JARS'], JNA):
-                data = urllib.request.urlopen('https://repo.maven.apache.org/maven2/' + path, timeout=30).read()
-                if hashlib.sha256(data).hexdigest() != digest:
-                    raise ValueError('Unexpected Java dependency')
+            http = runpy.run_path(str(HERE / 'original-http-run.py'))
+            for path, digest in (*http['JARS'], JNA):
+                data = http['fetch_pinned_jar'](path, digest)
                 target = folder / Path(path).name; target.write_bytes(data); jars.append(str(target))
             cp = os.pathsep.join([str(folder), *jars])
             sources = [HERE / 'java/HpkeRecipient.java', HERE / 'java/ManifestChain.java',
