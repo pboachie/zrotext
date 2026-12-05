@@ -1,6 +1,5 @@
 """Exercise managed signed current proof, local TLS and durable history fences."""
 import argparse
-import hashlib
 import importlib.util
 import json
 import os
@@ -9,7 +8,6 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
-import urllib.request
 
 HERE = Path(__file__).resolve().parent
 PIN = '50c7258eb7e616ba8f0574d167bff7b999a9bd8d'
@@ -42,10 +40,7 @@ def main():
             http = importlib.util.module_from_spec(spec); spec.loader.exec_module(http)
             jars = []
             for path, expected in http.JARS:
-                with urllib.request.urlopen('https://repo.maven.apache.org/maven2/' + path, timeout=30) as response:
-                    content = response.read()
-                if hashlib.sha256(content).hexdigest() != expected:
-                    raise ValueError('Unexpected pinned JSON dependency bytes')
+                content = http.fetch_pinned_jar(path, expected)
                 target = folder / Path(path).name; target.write_bytes(content); jars.append(str(target))
             classpath = os.pathsep.join([str(folder), *jars])
             sources = [HERE / 'java' / name for name in ('HpkeRecipient.java', 'ManifestChain.java', 'SignedEnvelope.java',

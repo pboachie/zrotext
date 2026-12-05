@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.request
 
 HERE = Path(__file__).resolve().parent
@@ -18,6 +19,22 @@ JARS = (
     ('com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.jar',
      'b49c5c958316ed67a09c699dda9aa749caf434d51d863dea599ef36a49b9c855'),
 )
+
+
+def fetch_pinned_jar(path, digest):
+    try:
+        response = urllib.request.urlopen('https://repo.maven.apache.org/maven2/' + path, timeout=30)
+    except urllib.error.HTTPError as error:
+        if error.code != 429:
+            raise
+        error.close()
+        response = urllib.request.urlopen(
+            'https://maven-central.storage-download.googleapis.com/maven2/' + path, timeout=30)
+    with response:
+        content = response.read()
+    if hashlib.sha256(content).hexdigest() != digest:
+        raise ValueError('Unexpected pinned Java dependency bytes')
+    return content
 
 
 def run(*args, **kw):
@@ -46,10 +63,7 @@ def main():
             jars = []
             for path, expected in JARS:
                 target = folder / Path(path).name
-                with urllib.request.urlopen('https://repo.maven.apache.org/maven2/' + path, timeout=30) as response:
-                    content = response.read()
-                if hashlib.sha256(content).hexdigest() != expected:
-                    raise ValueError('Unexpected pinned JSON dependency bytes')
+                content = fetch_pinned_jar(path, expected)
                 target.write_bytes(content); jars.append(str(target))
             classpath = os.pathsep.join([str(folder), *jars])
             run('javac', '--release', '17', '-Xlint:all', '-Werror', '-cp', classpath, '-d', folder,
