@@ -28,10 +28,10 @@ class AndroidCiBudgetTests(unittest.TestCase):
         )
 
     def test_all_four_gradle_gates_remain_mandatory_without_error_suppression(self):
-        commands = re.findall(r"^        run: (\./gradlew .+)$", self.job, re.MULTILINE)
+        commands = re.findall(r"^        run: (python3 \.\./scripts/retry_maven_central\.py \./gradlew .+)$", self.job, re.MULTILINE)
         self.assertEqual(len(commands), 1)
         self.assertEqual(shlex.split(commands[0]), [
-            "./gradlew", ":app:lintDebug", ":app:testDebugUnitTest",
+            "python3", "../scripts/retry_maven_central.py", "./gradlew", ":app:lintDebug", ":app:testDebugUnitTest",
             ":app:assembleDebug", ":app:assembleDebugAndroidTest", "--no-daemon",
         ])
         self.assertNotRegex(self.job, r"(?m)^\s*continue-on-error:")
