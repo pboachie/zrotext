@@ -3,7 +3,7 @@
 # stage checks this, and rustup auto-install is off, so a mismatch fails the
 # build instead of downloading a second toolchain. Move both together.
 # Use the canonical Official Images origin and retain the complete manifest pins.
-FROM docker.io/library/rust:1.99.1-bookworm@sha256:e6f2cff35d0f309acf8433b4f05878ed77092602c5065cc81801177da0bb3a9c AS rust-base
+FROM docker.io/library/rust:1.100.1-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85 AS rust-base
 ENV RUSTUP_AUTO_INSTALL=0
 
 # cargo-about is built from its pinned crates.io release with its own lockfile.
