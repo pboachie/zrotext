@@ -49,7 +49,7 @@ futures-util = { version = "0.3.31", default-features = false, features = ["std"
 http-body = "1.1.0"
 
 # Already locked through tokio-postgres; quote catalog identifiers in erasure checks.
-postgres-protocol = "=0.6.12"
+postgres-protocol = "=0.6.13"
 
 # lettre's SMTP session pool is enabled only for non-Windows targets (founder
 # decision, issue #485); Windows builds keep one connection per message.

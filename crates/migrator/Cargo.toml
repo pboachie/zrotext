@@ -14,7 +14,7 @@ zrotext-postgres-connection = { path = "../postgres-connection" }
 
 [dev-dependencies]
 # Already locked through tokio-postgres; fixture DDL receives only SCRAM hashes.
-postgres-protocol = "=0.6.12"
+postgres-protocol = "=0.6.13"
 
 # Reuse workspace UUIDs to bind fixture identities instead of interpolating SQL.
 uuid.workspace = true
