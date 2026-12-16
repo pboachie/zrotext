@@ -103,7 +103,7 @@ jobs:
         timeout-minutes: 2
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         timeout-minutes: 2
         with:
           node-version: "22.23.4"
@@ -176,7 +176,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/check_dco.py
       - name: Spelling
-        uses: crate-ci/typos@276087d9a4f06398b3e04825487805e2d7375888 # v1.52.2
+        uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
   rust-workspace:
     needs: changes
     # Runs even if the change filter failed; its steps then run in full.
@@ -258,7 +258,7 @@ jobs:
           done
           docker exec "$POSTGRES_SERVICE_ID" pg_isready -U postgres
           test "$(docker exec "$POSTGRES_SERVICE_ID" psql -U postgres -d postgres -Atc 'SHOW max_locks_per_transaction')" = '256'
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: env.RUN_RUST == 'true'
         with:
           node-version: "22.23.4"
@@ -417,7 +417,7 @@ jobs:
           done
           docker exec "$POSTGRES_SERVICE_ID" pg_isready -U postgres
           test "$(docker exec "$POSTGRES_SERVICE_ID" psql -U postgres -d postgres -Atc 'SHOW max_locks_per_transaction')" = '256'
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: env.RUN_RUST == 'true'
         with:
           node-version: "22.23.4"
@@ -493,7 +493,7 @@ jobs:
           persist-credentials: false
       - name: Validate Gradle wrapper JAR
         if: env.RUN_ANDROID == 'true'
-        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Test Android release and native inventory boundaries
         if: env.RUN_ANDROID == 'true'
         run: python3 -m unittest discover -s android/tools -p 'test_*.py'
@@ -512,7 +512,7 @@ jobs:
       - name: Cache Gradle distribution and dependencies
         if: env.RUN_ANDROID == 'true'
         # Open-source GitHub Actions cache provider; only main writes it.
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-provider: basic
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
