@@ -31,8 +31,9 @@ before(async () => {
     ? execFileSync(join('C:', 'Program Files', 'Git', 'usr', 'bin', 'openssl.exe'), args,
       { cwd: directory, timeout: 15000, stdio: 'pipe' })
     : execFileSync('openssl', args, { cwd: directory, timeout: 15000, stdio: 'pipe' });
+  // Python 3.13+ verifies with VERIFY_X509_STRICT, which rejects a CA without keyUsage.
   run(['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=Synthetic Workflow Test CA',
-    '-keyout', 'ca.key', '-out', 'ca.pem']);
+    '-addext', 'keyUsage=critical,keyCertSign,cRLSign', '-keyout', 'ca.key', '-out', 'ca.pem']);
   run(['req', '-new', '-newkey', 'rsa:2048', '-nodes', '-subj', '/CN=localhost', '-keyout', 'leaf.key', '-out', 'leaf.csr']);
   await writeFile(join(directory, 'leaf.ext'), 'subjectAltName=DNS:localhost\nbasicConstraints=CA:FALSE\nkeyUsage=digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\n');
   run(['x509', '-req', '-in', 'leaf.csr', '-CA', 'ca.pem', '-CAkey', 'ca.key', '-CAcreateserial', '-days', '1',
