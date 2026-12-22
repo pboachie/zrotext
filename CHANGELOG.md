@@ -15,7 +15,7 @@ TypeScript SDK and the npm packages keep their own independent versions.
 
 - Nothing yet.
 
-## [1.0.5] - 2026-12-21
+## [1.0.5] - 2026-12-22
 
 ### Fixed
 
