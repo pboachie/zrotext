@@ -15,6 +15,30 @@ TypeScript SDK and the npm packages keep their own independent versions.
 
 - Nothing yet.
 
+## [1.0.5] - 2026-12-22
+
+### Fixed
+
+- Wake each connected device independently when an SMS line activation
+  challenge opens or receives approval. A busy socket can now observe the
+  change even if another socket has already polled.
+- Treat malformed or incomplete SMTP replies as an unknown transaction
+  outcome and keep the affected session out of the connection pool.
+- Make the local workflow HTTPS tests compatible with strict certificate
+  verification in Python 3.13 and later.
+
+### Changed
+
+- Update Rust dependencies, the server container base, Android build
+  tooling and pinned CI actions. Improve recovery from Maven Central
+  rate limits in SDK checks.
+
+### Upgrade notes
+
+- Self-hosters can follow the usual server upgrade procedure from 1.0.4.
+  This patch adds no database migrations and leaves the public API and
+  device protocol unchanged. The Android app version remains unchanged.
+
 ## [1.0.4] - 2026-11-09
 
 ### Added
