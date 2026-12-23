@@ -278,15 +278,15 @@ dependencyLocking {
 
 dependencies {
     // Compose 1.13 requires compileSdk 37.1; the build currently uses 37.0.
-    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
-    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     constraints {
-        implementation("androidx.fragment:fragment:1.9.1") {
+        implementation("androidx.fragment:fragment:1.9.2") {
             because("Scanner transitive Fragment must support the existing ActivityResult APIs")
         }
     }
